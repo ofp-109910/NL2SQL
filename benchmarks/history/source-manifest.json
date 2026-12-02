@@ -22,5 +22,13 @@
   {
     "file": "benchmarks/history/transfer/summary.json",
     "original_sha256": "d16b47e512e79e6e38a950e121359fd3e9102a4bd5bbea5f0c379244e8d70159"
+  },
+  {
+    "file": "benchmarks/history/http_rag_v2/REPORT.md",
+    "original_sha256": "842a582d019ee76173e2a1415c9ccf077ea87e8151bbdac77e96f85546b2e3a1"
+  },
+  {
+    "file": "benchmarks/history/http_rag_v2/summary.json",
+    "original_sha256": "8d758d6e606599479bfe681ce676d4190d021d8fe4d47fdb328e24c7500404a6"
   }
 ]

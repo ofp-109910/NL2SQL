@@ -5,11 +5,15 @@ import json
 from pathlib import Path
 
 from nl2sql_handbook.nl2sql_demo import DEFAULT_KEY_FILE, DEFAULT_MODEL
-from nl2sql_handbook.evaluation_demo.adapters import FACTORIES
+from nl2sql_handbook.evaluation_demo.adapters import FACTORIES as LEGACY_FACTORIES
+from nl2sql_handbook.workflow_v2.runtime import FACTORIES as WORKFLOW_FACTORIES
 
 from nl2sql_handbook.config import SETTINGS
 from nl2sql_handbook.evaluation_demo.dataset import DATA
 ROOT=SETTINGS.output_dir/"service"
+DEFAULT_VERSION="rag_workflow_v2"
+# 扩展服务注册表，保留旧评估器和显式选择旧实现的能力。
+SUPPORTED_VERSIONS=set(LEGACY_FACTORIES) | set(WORKFLOW_FACTORIES)
 
 
 @dataclass(frozen=True)
@@ -56,9 +60,9 @@ def load(path: Path | None=None) -> Config:
     host=values.get("host","127.0.0.1")
     if not isinstance(host,str) or host not in {"127.0.0.1","localhost","0.0.0.0"}:
         raise ValueError("host支持127.0.0.1、localhost或显式0.0.0.0")
-    version=values.get("version","rag_workflow")
+    version=values.get("version",DEFAULT_VERSION)
     model=values.get("model",DEFAULT_MODEL)
-    if version not in FACTORIES or not isinstance(model,str) or not model.strip():
+    if not isinstance(version,str) or version not in SUPPORTED_VERSIONS or not isinstance(model,str) or not model.strip():
         raise ValueError("无效版本或模型")
     registry=values.get("databases")
     if not isinstance(registry,dict) or not registry:

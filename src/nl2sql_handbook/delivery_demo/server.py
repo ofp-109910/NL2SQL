@@ -1,6 +1,6 @@
 """最小本机HTTP服务，仅用标准库，不改变已有Python环境依赖。
 
-主入口固定选择一个已存在的实现（默认RAG Workflow）。服务请求只传问题
+主入口固定选择一个已存在的实现（默认修复后的RAG Workflow）。服务请求只传问题
 和数据库ID；模型、密钥、文件路径、预算由本地配置控制。每题独立子进程，
 硬超时后回收，业务连接仍使用旧版本的只读/外部访问限制。
 """
@@ -15,11 +15,25 @@ from pathlib import Path
 from threading import BoundedSemaphore, Lock
 from time import perf_counter
 from uuid import uuid4
+from urllib.parse import urlsplit
 
-from nl2sql_handbook.evaluation_demo.process import execute
-from .config import Config, ROOT, load
+# 新入口会启动workflow_v2.worker，支持rag_workflow_v2及全部旧版本。
+# 不能仅更改配置版本名：旧evaluation_demo.worker并未注册修复后的实现。
+from nl2sql_handbook.workflow_v2.runtime import execute
+from .config import Config, load
 
 MAX_BODY=16_384
+# 静态资源随包安装，不能从运行输出目录或当前工作目录读取。
+STATIC_DIR=Path(__file__).resolve().parent/"static"
+# 使用明确的静态文件白名单，不能把用户URL直接拼接成磁盘路径。
+# 页面与JSON接口由同一服务提供，前端fetch('/query')因此无需跨域配置。
+STATIC_ROUTES={
+    "/":("index.html","text/html; charset=utf-8"),
+    "/index.html":("index.html","text/html; charset=utf-8"),
+    "/static/app.css":("app.css","text/css; charset=utf-8"),
+    "/static/app.js":("app.js","text/javascript; charset=utf-8"),
+    "/static/favicon.svg":("favicon.svg","image/svg+xml"),
+}
 
 
 def validate_body(value, config: Config):
@@ -66,10 +80,19 @@ class Handler(BaseHTTPRequestHandler):
 
     def respond(self,status,payload):
         content=json.dumps(payload,ensure_ascii=False,default=str).encode("utf-8")
+        self.send_content(status,content,"application/json; charset=utf-8")
+
+    def send_content(self,status,content,content_type):
+        """HTML/CSS/JS和JSON共用响应边界，明确类型且不缓存用户查询结果。"""
         self.send_response(status)
-        self.send_header("Content-Type","application/json; charset=utf-8")
+        self.send_header("Content-Type",content_type)
         self.send_header("Content-Length",str(len(content)))
         self.send_header("Cache-Control","no-store")
+        self.send_header("X-Content-Type-Options","nosniff")
+        self.send_header("Content-Security-Policy",
+                         "default-src 'self'; script-src 'self'; style-src 'self'; "
+                         "connect-src 'self'; img-src 'self'; object-src 'none'; "
+                         "base-uri 'none'; frame-ancestors 'none'; form-action 'self'")
         self.end_headers()
         try:
             self.wfile.write(content)
@@ -77,7 +100,17 @@ class Handler(BaseHTTPRequestHandler):
             pass
 
     def do_GET(self):
-        if self.path!="/health":
+        path=urlsplit(self.path).path
+        if path in STATIC_ROUTES:
+            filename,content_type=STATIC_ROUTES[path]
+            try:
+                content=(STATIC_DIR/filename).read_bytes()
+            except OSError:
+                self.respond(500,{"error":"页面资源不可用"})
+                return
+            self.send_content(200,content,content_type)
+            return
+        if path!="/health":
             self.respond(404,{"error":"not_found"})
             return
         config=self.server.config

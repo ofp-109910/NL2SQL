@@ -1,6 +1,6 @@
 # NL2SQL Handbook
 
-用 LangChain、DeepSeek 和 DuckDB，逐步实现自然语言查询、Workflow 纠错、Agent 工具调用、多表关联、RAG、评估和本地 HTTP 服务。
+用 LangChain、DeepSeek 和 DuckDB，逐步实现自然语言查询、Workflow 纠错、Agent 工具调用、多表关联、RAG、评估、本地 HTTP 服务和浏览器查询页面。
 
 这是一个可独立运行的 NL2SQL 实验项目，包含基础实现与加入结构补齐、语义复核和回退的 Workflow 升级版。第一次使用，先运行离线示例，再配置模型。
 
@@ -130,13 +130,15 @@ nl2sql evaluate-workflow --suite dev --versions workflow_v2 --case sales-01 --wo
 nl2sql serve
 ```
 
-另一终端检查健康状态：
+浏览器打开 [http://127.0.0.1:8765/](http://127.0.0.1:8765/)，选择数据库、输入问题或填入示例，点击“执行查询”。页面显示结果表格、可展开复制的 SQL、模型与查询引擎版本，以及调用次数、Token 和耗时。页面由同一 Python 服务提供，不需要 Node、npm 或单独启动前端。
+
+另一终端也可以检查健康状态：
 
 ```bash
 curl --noproxy '*' http://127.0.0.1:8765/health
 ```
 
-启动和健康检查不调用模型，提交 `/query` 才调用。**HTTP 默认 `rag_workflow` 基础版，只注册原来的七种实现；统一查询 CLI 默认升级版，两者不同。** 请求与配置见 [HTTP 文档](docs/http.md)。
+启动、打开页面、健康检查和填入示例不调用模型，点击“执行查询”提交 `/query` 才调用。**HTTP 默认 `rag_workflow_v2`，包含业务知识检索、关系补齐、语义复核和有限回退**，也支持显式选择七个基础实现及另外两组升级 Workflow。统一查询 CLI 仍默认 `workflow_v2`。请求与配置见 [HTTP 文档](docs/http.md)。更新代码后请先停止旧服务，再重新运行 `nl2sql serve`。
 
 ## 6. 测试与目录
 

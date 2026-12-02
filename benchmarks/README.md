@@ -45,8 +45,11 @@ nl2sql evaluate-workflow --suite transfer --workers 2
 | 七版基线 | 原始 210 个测试任务 | [baseline](history/baseline/REPORT.md) |
 | Workflow 同批复评 | 180 个旧/新对照任务 | [regression](history/regression/REPORT.md) |
 | 仓储诊断 | 36 个补充任务 | [transfer](history/transfer/REPORT.md) |
+| 修复版 HTTP 验收 | 2026-12-02，三题经过 HTTP 与工作进程执行，双实例评分通过 | [http_rag_v2](history/http_rag_v2/REPORT.md) |
 
-摘要直接来自迁移前保存的真实运行，保留原有指纹；本次只复制 `REPORT.md` 和 `summary.json`，没有将几百份轨迹与生成数据库混入源码。原始完整实验档案仍保留在原实验归档中。这些历史目录不是可续跑的任务目录。
+这些记录来自原实验项目保存的真实运行，仅收录 `REPORT.md` 和 `summary.json`，保留原有内容与文件哈希；没有将完整实验目录或生成数据库混入源码。原始完整档案仍保留在原实验归档中。这些历史目录不是可续跑的任务目录。
+
+HTTP 记录验证 `rag_workflow_v2` 的服务接入，三题均为 HTTP 200、版本一致、双实例评分通过，各调用模型三次。它不是新一轮全量准确率评估，也不是对可安装版本另行调用模型的记录。同步后的独立验证见 [验证说明](../docs/verification.md)。
 
 三组升级 Workflow 在历史复评中均为 30/30，但这 30 题已经分析过，只能用于回归。同批复评中新版的第一条 SQL 均已通过，不能据此证明语义修复造成了分数提升。仓储诊断中存在实际纠错，也出现复核建议引入错误后再被纠正的过程；6 题是小型自建诊断，不是独立公开盲测。
 

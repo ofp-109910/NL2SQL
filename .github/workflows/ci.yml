@@ -28,3 +28,4 @@ jobs:
           cd "$RUNNER_TEMP"
           nl2sql minimal --offline
           nl2sql rag --retrieve-only -q '销售额怎么算'
+          python -m unittest discover -s "$GITHUB_WORKSPACE/tests" -t "$GITHUB_WORKSPACE" -p 'test_service.py' -v

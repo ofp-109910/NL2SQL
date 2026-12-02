@@ -10,7 +10,8 @@
 | 找不到数据库 | 先 `nl2sql init`；服务和评估用 `nl2sql init --evaluation` |
 | SQLite 文件打不开 | 必须传 DuckDB 文件；扩展名 `.db` 不能证明文件格式 |
 | 自建库 JOIN 失败 | 检查外键或显式关系文件，不依赖同名列猜测关系 |
-| 服务不接受 `rag_workflow_v2` | HTTP 尚未注册升级版；统一查询 CLI 支持，见 HTTP 文档 |
+| 服务仍使用 `rag_workflow` 或拒绝 `rag_workflow_v2` | 更新并重新安装项目、重启旧服务；检查本地 JSON 是否显式指定旧版本，用 `/health` 的 `version` 确认生效值 |
+| 打开首页返回 404，或提示页面资源不可用 | 更新并重新安装完整项目，停止旧服务后重新运行 `nl2sql serve`；从 `http://127.0.0.1:8765/` 访问，不要直接打开 HTML 文件 |
 | 本机 curl 走代理 | 使用 `curl --noproxy '*'`，或在客户端配置 `NO_PROXY=127.0.0.1,localhost` |
 | 离线测试 socket 被拒绝 | HTTP 测试需要本机回环端口权限，不需要真实模型账号 |
 | 续跑评估被拒绝 | 数据、源码、依赖或配置指纹不同应新建运行目录，不能拼接不同实验 |

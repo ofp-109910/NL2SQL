@@ -1,7 +1,7 @@
 {
   "host": "127.0.0.1",
   "port": 8765,
-  "version": "rag_workflow",
+  "version": "rag_workflow_v2",
   "request_timeout": 90,
   "max_concurrent": 2,
   "max_model_calls": 24,

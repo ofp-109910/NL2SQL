@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="使用自然语言查询业务数据，查看结果、查询语句和运行计量。">
+  <title>数据查询工作台</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/app.css">
+  <!-- defer让浏览器解析完HTML后再运行脚本；无需npm、打包工具或前端框架。 -->
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/" aria-label="数据查询工作台首页"><span class="brand-mark">Q</span><span>NL2SQL<span class="brand-sub">数据工作台</span></span></a>
+      <span class="header-note">业务数据 · 自然语言查询</span>
+    </div>
+  </header>
+  <main>
+    <div class="page-intro">
+      <div><p class="eyebrow">业务数据查询</p><h1>用自然语言，查询业务数据。</h1><p class="intro-text">选择业务数据，输入你想了解的问题，查看真实查询结果。</p></div>
+      <div class="connection-box"><span id="connection-status" class="status" role="status">正在连接服务</span><button id="refresh-health" class="text-button" type="button">重新连接</button></div>
+    </div>
+    <div class="workspace">
+      <section class="panel composer" aria-labelledby="composer-heading">
+        <div class="panel-heading"><h2 id="composer-heading">提出问题</h2><span class="small-tag">只读查询</span></div>
+        <form id="query-form">
+          <label for="database">数据库</label>
+          <div class="select-wrap"><select id="database" name="database" disabled><option value="">正在加载数据库…</option></select></div>
+          <div class="label-row"><label for="question">你想了解什么？</label><span id="character-count" class="muted">0 / 2000</span></div>
+          <textarea id="question" name="question" rows="6" maxlength="2000" required placeholder="例如：共有多少笔已完成订单？"></textarea>
+          <div class="input-hint"><span>Ctrl / ⌘ + Enter 发送</span><button id="clear-question" class="text-button" type="button">清空</button></div>
+          <button id="submit-query" class="primary-button" type="submit" disabled><span id="submit-label">执行查询</span><span id="submit-spinner" class="spinner" hidden aria-hidden="true"></span></button>
+          <p id="query-status" class="query-status" role="status" aria-live="polite">连接服务后即可查询。</p>
+        </form>
+        <div class="examples"><h3>从一个示例开始</h3><p>点击填入问题，再执行查询。</p><div id="example-list" class="example-list"></div></div>
+        <div class="runtime-info"><div><span>模型版本</span><strong id="model-name">—</strong></div><div><span>查询引擎</span><strong id="backend-version">—</strong></div><p>只读访问，不会修改数据库内容。</p></div>
+      </section>
+      <section class="panel results-panel" aria-labelledby="results-heading">
+        <div class="panel-heading"><h2 id="results-heading">查询结果</h2><span id="row-count" class="small-tag">等待查询</span></div>
+        <div id="error-panel" class="error-panel" role="alert" hidden><h3 id="error-title">查询未完成</h3><p id="error-message"></p><p id="error-reference" class="error-reference"></p></div>
+        <div id="empty-state" class="empty-state"><span class="table-icon" aria-hidden="true">▦</span><h3>让数据回答你的问题</h3><p>真实查询结果和生成的 SQL 会显示在这里。</p></div>
+        <div id="result-content" hidden>
+          <p id="truncation-notice" class="notice" hidden>结果已截断，当前显示的行数不代表数据库中的总记录数。</p>
+          <div id="table-scroll" class="table-scroll" role="region" aria-label="查询结果表格，可横向滚动" tabindex="0"><table id="result-table"><thead></thead><tbody></tbody></table></div>
+          <p id="no-rows" class="no-rows" hidden>查询成功，但没有返回记录。</p>
+          <div class="metrics" aria-label="本次查询计量"><div><span>查询耗时</span><strong id="metric-duration">—</strong></div><div><span>模型调用</span><strong id="metric-calls">—</strong></div><div><span>总 Token</span><strong id="metric-tokens">—</strong></div></div>
+          <details id="sql-details" class="sql-details"><summary><span>SQL 查询语句</span><span class="when-closed">展开查看</span><span class="when-open">收起</span></summary><div class="sql-heading"><h3>实际执行语句</h3><button id="copy-sql" class="text-button" type="button">复制 SQL</button></div><pre class="sql-block"><code id="sql-output"></code></pre></details>
+        </div>
+        <p id="request-reference" class="request-reference" hidden></p>
+      </section>
+    </div>
+    <footer>数据查询工作台 · 只读数据访问</footer>
+  </main>
+</body>
+</html>

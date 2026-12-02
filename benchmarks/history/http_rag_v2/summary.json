@@ -1,0 +1,502 @@
+{
+  "passed": true,
+  "cases": [
+    {
+      "case": "sales-04",
+      "status": 200,
+      "response": {
+        "request_id": "adc5abc06ed142dbb12104ee6cff5217",
+        "database": "sales",
+        "version": "rag_workflow_v2",
+        "sql": "SELECT c.city, SUM(o.quantity * o.unit_price) AS sales_amount, COUNT(o.order_id) AS order_count\nFROM main.orders o\nLEFT JOIN main.customers c ON o.customer_id = c.customer_id\nWHERE o.status = '已完成'\nGROUP BY c.city\nORDER BY sales_amount DESC, c.city ASC NULLS LAST;",
+        "columns": [
+          "city",
+          "sales_amount",
+          "order_count"
+        ],
+        "rows": [
+          [
+            "北京",
+            "400.00",
+            5
+          ],
+          [
+            "上海",
+            "100.00",
+            1
+          ],
+          [
+            null,
+            "60.00",
+            2
+          ]
+        ],
+        "truncated": false,
+        "metrics": {
+          "model_calls": 3,
+          "model_responses": 3,
+          "tokens": {
+            "input_tokens": 3989,
+            "output_tokens": 270,
+            "total_tokens": 4259
+          },
+          "elapsed_ms": 3843.122474005213,
+          "harness_wall_ms": 4875.118144002045,
+          "response_models": [
+            "deepseek-flash"
+          ]
+        }
+      },
+      "grade": {
+        "passed": true,
+        "checks": [
+          {
+            "variant": 0,
+            "equal": true,
+            "expected_rows": [
+              [
+                "北京",
+                "400.00",
+                5
+              ],
+              [
+                "上海",
+                "100.00",
+                1
+              ],
+              [
+                null,
+                "60.00",
+                2
+              ]
+            ],
+            "actual_rows": [
+              [
+                "北京",
+                "400.00",
+                5
+              ],
+              [
+                "上海",
+                "100.00",
+                1
+              ],
+              [
+                null,
+                "60.00",
+                2
+              ]
+            ],
+            "expected_columns": [
+              [
+                "city",
+                "VARCHAR"
+              ],
+              [
+                "sales",
+                "DECIMAL(38,2)"
+              ],
+              [
+                "count_star()",
+                "BIGINT"
+              ]
+            ],
+            "actual_columns": [
+              [
+                "city",
+                "VARCHAR"
+              ],
+              [
+                "sales_amount",
+                "DECIMAL(38,2)"
+              ],
+              [
+                "order_count",
+                "BIGINT"
+              ]
+            ],
+            "ordered": true
+          },
+          {
+            "variant": 1,
+            "equal": true,
+            "expected_rows": [
+              [
+                "北京",
+                "449.00",
+                5
+              ],
+              [
+                "上海",
+                "405.00",
+                3
+              ],
+              [
+                null,
+                "102.00",
+                2
+              ],
+              [
+                "南京",
+                "6.00",
+                1
+              ]
+            ],
+            "actual_rows": [
+              [
+                "北京",
+                "449.00",
+                5
+              ],
+              [
+                "上海",
+                "405.00",
+                3
+              ],
+              [
+                null,
+                "102.00",
+                2
+              ],
+              [
+                "南京",
+                "6.00",
+                1
+              ]
+            ],
+            "expected_columns": [
+              [
+                "city",
+                "VARCHAR"
+              ],
+              [
+                "sales",
+                "DECIMAL(38,2)"
+              ],
+              [
+                "count_star()",
+                "BIGINT"
+              ]
+            ],
+            "actual_columns": [
+              [
+                "city",
+                "VARCHAR"
+              ],
+              [
+                "sales_amount",
+                "DECIMAL(38,2)"
+              ],
+              [
+                "order_count",
+                "BIGINT"
+              ]
+            ],
+            "ordered": true
+          }
+        ],
+        "category": "pass",
+        "returned_matches_sql": true,
+        "not_truncated": true
+      },
+      "version_matches": true
+    },
+    {
+      "case": "library-12",
+      "status": 200,
+      "response": {
+        "request_id": "30d5fc5a52d64cb3b7afa32ebaec594c",
+        "database": "library",
+        "version": "rag_workflow_v2",
+        "sql": "SELECT m.city, COUNT(DISTINCT l.member_id) AS member_count\nFROM main.loans l\nJOIN main.members m ON l.member_id = m.member_id\nWHERE l.returned_on IS NULL\nGROUP BY m.city\nORDER BY m.city ASC NULLS LAST;",
+        "columns": [
+          "city",
+          "member_count"
+        ],
+        "rows": [
+          [
+            "上海",
+            1
+          ],
+          [
+            "北京",
+            1
+          ],
+          [
+            null,
+            1
+          ]
+        ],
+        "truncated": false,
+        "metrics": {
+          "model_calls": 3,
+          "model_responses": 3,
+          "tokens": {
+            "input_tokens": 3949,
+            "output_tokens": 243,
+            "total_tokens": 4192
+          },
+          "elapsed_ms": 3638.526798997191,
+          "harness_wall_ms": 4828.096181998262,
+          "response_models": [
+            "deepseek-flash"
+          ]
+        }
+      },
+      "grade": {
+        "passed": true,
+        "checks": [
+          {
+            "variant": 0,
+            "equal": true,
+            "expected_rows": [
+              [
+                "上海",
+                1
+              ],
+              [
+                "北京",
+                1
+              ],
+              [
+                null,
+                1
+              ]
+            ],
+            "actual_rows": [
+              [
+                "上海",
+                1
+              ],
+              [
+                "北京",
+                1
+              ],
+              [
+                null,
+                1
+              ]
+            ],
+            "expected_columns": [
+              [
+                "city",
+                "VARCHAR"
+              ],
+              [
+                "count(DISTINCT m.member_id)",
+                "BIGINT"
+              ]
+            ],
+            "actual_columns": [
+              [
+                "city",
+                "VARCHAR"
+              ],
+              [
+                "member_count",
+                "BIGINT"
+              ]
+            ],
+            "ordered": true
+          },
+          {
+            "variant": 1,
+            "equal": true,
+            "expected_rows": [
+              [
+                "上海",
+                1
+              ],
+              [
+                "北京",
+                1
+              ],
+              [
+                "杭州",
+                1
+              ],
+              [
+                null,
+                1
+              ]
+            ],
+            "actual_rows": [
+              [
+                "上海",
+                1
+              ],
+              [
+                "北京",
+                1
+              ],
+              [
+                "杭州",
+                1
+              ],
+              [
+                null,
+                1
+              ]
+            ],
+            "expected_columns": [
+              [
+                "city",
+                "VARCHAR"
+              ],
+              [
+                "count(DISTINCT m.member_id)",
+                "BIGINT"
+              ]
+            ],
+            "actual_columns": [
+              [
+                "city",
+                "VARCHAR"
+              ],
+              [
+                "member_count",
+                "BIGINT"
+              ]
+            ],
+            "ordered": true
+          }
+        ],
+        "category": "pass",
+        "returned_matches_sql": true,
+        "not_truncated": true
+      },
+      "version_matches": true
+    },
+    {
+      "case": "school-09",
+      "status": 200,
+      "response": {
+        "request_id": "46a3360acd0647c58786e13c82c647c2",
+        "database": "school",
+        "version": "rag_workflow_v2",
+        "sql": "SELECT s.grade, COUNT(*) AS pass_count\nFROM main.enrollments e\nJOIN main.students s ON e.student_id = s.student_id\nWHERE e.term = '2025春' AND e.score >= 60\nGROUP BY s.grade\nORDER BY s.grade ASC;",
+        "columns": [
+          "grade",
+          "pass_count"
+        ],
+        "rows": [
+          [
+            "一年级",
+            3
+          ]
+        ],
+        "truncated": false,
+        "metrics": {
+          "model_calls": 3,
+          "model_responses": 3,
+          "tokens": {
+            "input_tokens": 3854,
+            "output_tokens": 255,
+            "total_tokens": 4109
+          },
+          "elapsed_ms": 3127.4901279975893,
+          "harness_wall_ms": 4324.4291079899995,
+          "response_models": [
+            "deepseek-flash"
+          ]
+        }
+      },
+      "grade": {
+        "passed": true,
+        "checks": [
+          {
+            "variant": 0,
+            "equal": true,
+            "expected_rows": [
+              [
+                "一年级",
+                3
+              ]
+            ],
+            "actual_rows": [
+              [
+                "一年级",
+                3
+              ]
+            ],
+            "expected_columns": [
+              [
+                "grade",
+                "VARCHAR"
+              ],
+              [
+                "count_star()",
+                "BIGINT"
+              ]
+            ],
+            "actual_columns": [
+              [
+                "grade",
+                "VARCHAR"
+              ],
+              [
+                "pass_count",
+                "BIGINT"
+              ]
+            ],
+            "ordered": true
+          },
+          {
+            "variant": 1,
+            "equal": true,
+            "expected_rows": [
+              [
+                "一年级",
+                4
+              ],
+              [
+                "二年级",
+                2
+              ]
+            ],
+            "actual_rows": [
+              [
+                "一年级",
+                4
+              ],
+              [
+                "二年级",
+                2
+              ]
+            ],
+            "expected_columns": [
+              [
+                "grade",
+                "VARCHAR"
+              ],
+              [
+                "count_star()",
+                "BIGINT"
+              ]
+            ],
+            "actual_columns": [
+              [
+                "grade",
+                "VARCHAR"
+              ],
+              [
+                "pass_count",
+                "BIGINT"
+              ]
+            ],
+            "ordered": true
+          }
+        ],
+        "category": "pass",
+        "returned_matches_sql": true,
+        "not_truncated": true
+      },
+      "version_matches": true
+    }
+  ],
+  "config": {
+    "version": "rag_workflow_v2",
+    "model": "deepseek-flash"
+  },
+  "server_stopped": true
+}
